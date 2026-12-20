@@ -1,0 +1,85 @@
+ "use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, Dumbbell, Search, ShieldCheck, Zap, Menu, X } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import type { Product } from "@/types/product";
+
+const demoProducts: Product[] = [
+  { id:"demo-1", name:"Whey Protein", description:"Proteína para complementar sua rotina alimentar.", brand:"Atlas Select", category:"Whey Protein", image_url:"https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800", price:129.90, old_price:159.90, affiliate_url:"#", affiliate_store:"Loja parceira", is_featured:true, is_promotion:true, is_best_seller:true, is_active:true, promotion_end_date:null, created_at:"2026-01-01" },
+  { id:"demo-2", name:"Creatina Monohidratada", description:"Uma opção popular para quem pratica exercícios.", brand:"Atlas Select", category:"Creatina", image_url:"https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?w=800", price:89.90, old_price:null, affiliate_url:"#", affiliate_store:"Loja parceira", is_featured:true, is_promotion:false, is_best_seller:true, is_active:true, promotion_end_date:null, created_at:"2026-01-02" },
+  { id:"demo-3", name:"Pré-treino", description:"Confira as informações e recomendações do fabricante.", brand:"Performance", category:"Pré-treino", image_url:"https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?w=800", price:99.90, old_price:119.90, affiliate_url:"#", affiliate_store:"Loja parceira", is_featured:false, is_promotion:true, is_best_seller:false, is_active:true, promotion_end_date:null, created_at:"2026-01-03" },
+  { id:"demo-4", name:"Multivitamínico", description:"Veja a composição e as informações do fabricante.", brand:"Daily", category:"Vitaminas", image_url:"https://images.unsplash.com/photo-1550572017-edd951b55104?w=800", price:59.90, old_price:null, affiliate_url:"#", affiliate_store:"Loja parceira", is_featured:false, is_promotion:false, is_best_seller:false, is_active:true, promotion_end_date:null, created_at:"2026-01-04" }
+];
+
+const money = (n: number | null) => n == null ? "Consulte o preço" : n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+
+export default function Home() {
+  const [products,setProducts] = useState<Product[]>([]);
+  const [category,setCategory] = useState("Todos");
+  const [search,setSearch] = useState("");
+  const [menu,setMenu] = useState(false);
+  const [loaded,setLoaded] = useState(false);
+
+  useEffect(() => {
+    async function load() {
+      if (supabase) {
+        const { data, error } = await supabase.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false});
+        if (!error && data) { setProducts(data as Product[]); setLoaded(true); return; }
+      }
+      setProducts(demoProducts); setLoaded(true);
+    }
+    load();
+  },[]);
+
+  const categories = ["Todos", ...Array.from(new Set(products.map(p=>p.category).filter((v):v is string=>!!v)))];
+  const filtered = useMemo(()=>products.filter(p=>(category==="Todos"||p.category===category) && `${p.name} ${p.brand??""} ${p.category??""}`.toLowerCase().includes(search.toLowerCase())),[products,category,search]);
+  const featured = filtered.filter(p=>p.is_featured);
+  const offers = filtered.filter(p=>p.is_promotion);
+
+  function card(p: Product) {
+    const discount = p.old_price && p.price && p.old_price > p.price ? Math.round((1-p.price/p.old_price)*100) : null;
+    return <article className="product-card" key={p.id}>
+      <div className="product-image">
+        {discount && <span className="discount">-{discount}%</span>}
+        {p.image_url ? <img src={p.image_url} alt={p.name}/> : <div className="image-placeholder"><Dumbbell size={42}/></div>}
+      </div>
+      <div className="product-info">
+        <span className="eyebrow">{p.brand || p.category || "ATLAS SELECTION"}</span>
+        <h3>{p.name}</h3>
+        <p>{p.description}</p>
+        <div className="prices">{p.old_price && <del>{money(p.old_price)}</del>}<strong>{money(p.price)}</strong></div>
+        <a className="buy-button" href={p.affiliate_url} target="_blank" rel="noopener noreferrer">VER PRODUTO <ArrowUpRight size={16}/></a>
+      </div>
+    </article>;
+  }
+
+  return <main>
+    <header className="header">
+      <a className="brand" href="#"><span className="brand-mark">A</span><span>ATLAS <b>SUPPLEMENTS</b><small>SUA EVOLUÇÃO COMEÇA AQUI</small></span></a>
+      <button className="mobile-menu" onClick={()=>setMenu(!menu)} aria-label="Abrir menu">{menu?<X/>:<Menu/>}</button>
+      <nav className={menu?"nav open":"nav"}><a href="#inicio" onClick={()=>setMenu(false)}>Início</a><a href="#produtos" onClick={()=>setMenu(false)}>Produtos</a><a href="#ofertas" onClick={()=>setMenu(false)}>Ofertas</a><a href="#sobre" onClick={()=>setMenu(false)}>Sobre</a><a className="admin-link" href="/admin">Área administrativa</a></nav>
+    </header>
+
+    <section className="hero" id="inicio">
+      <div className="hero-text"><span className="kicker"><span/> PERFORMANCE • FOCO • EVOLUÇÃO</span><h1>SUA EVOLUÇÃO<br/>COMEÇA <em>AQUI.</em></h1><p>Encontre suplementos e produtos fitness selecionados para acompanhar sua jornada.</p><div className="hero-actions"><a href="#produtos" className="primary-button">EXPLORAR PRODUTOS <ArrowUpRight size={18}/></a><a href="#ofertas" className="text-button">VER OFERTAS</a></div><div className="hero-note"><ShieldCheck size={16}/> Compra realizada com segurança nas lojas parceiras.</div></div>
+      <div className="hero-art"><div className="orange-orbit"></div><div className="hero-stamp">ATLAS<br/><b>PERFORMANCE</b></div><div className="hero-number">01<span> / EVOLUÇÃO</span></div></div>
+    </section>
+
+    <section className="ticker"><span>FORÇA</span><i>✦</i><span>DISCIPLINA</span><i>✦</i><span>DESEMPENHO</span><i>✦</i><span>EVOLUÇÃO</span></section>
+
+    <section className="section" id="produtos">
+      <div className="section-heading"><div><span className="kicker">ENCONTRE O QUE PROCURA</span><h2>NOSSOS <em>PRODUTOS</em></h2></div><div className="search-box"><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar suplemento..."/></div></div>
+      <div className="filters">{categories.map(c=><button key={c} className={category===c?"filter active":"filter"} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+      <div className="product-grid">{filtered.length?filtered.map(card):<p className="empty">Nenhum produto encontrado.</p>}</div>
+      {!supabase && <p className="setup-note">Prévia demonstrativa: conecte o Supabase para exibir seus produtos cadastrados.</p>}
+    </section>
+
+    {offers.length>0 && <section className="offers" id="ofertas"><div className="offers-inner"><div><span className="kicker">OPORTUNIDADES SELECIONADAS</span><h2>OFERTAS <em>ESPECIAIS</em></h2><p>Confira os produtos em promoção e consulte as condições diretamente na loja parceira.</p></div><div className="offer-grid">{offers.map(card)}</div></div></section>}
+
+    {featured.length>0 && <section className="section"><div className="section-heading"><div><span className="kicker">SELEÇÃO ATLAS</span><h2>EM <em>DESTAQUE</em></h2></div></div><div className="product-grid">{featured.map(card)}</div></section>}
+
+    <section className="about" id="sobre"><div className="about-icon"><Zap size={34}/></div><div><span className="kicker">SOBRE A ATLAS</span><h2>ESCOLHAS INTELIGENTES.<br/><em>EVOLUÇÃO CONSTANTE.</em></h2><p>Uma vitrine de produtos fitness para ajudar você a encontrar opções de diferentes marcas e lojas.</p></div></section>
+    <footer className="footer"><a className="brand" href="#"><span className="brand-mark">A</span><span>ATLAS <b>SUPPLEMENTS</b><small>SUA EVOLUÇÃO COMEÇA AQUI</small></span></a><p>Alguns links podem ser de afiliados. Podemos receber comissão por compras realizadas, sem custo adicional para você.</p><span>© {new Date().getFullYear()} Atlas Supplements. Todos os direitos reservados.</span></footer>
+  </main>;
+}
