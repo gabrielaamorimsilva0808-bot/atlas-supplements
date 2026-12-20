@@ -1,0 +1,7 @@
+[build]
+  base = "atlas-supplements-projeto/atlas-supplements"
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
