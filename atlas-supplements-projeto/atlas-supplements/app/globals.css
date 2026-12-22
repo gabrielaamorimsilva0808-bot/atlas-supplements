@@ -11,7 +11,7 @@
       rgba(8,8,8,.88) 38%,
       rgba(8,8,8,.25) 100%
     ),
-    url('/atlas-treino.webp') center right / cover no-repeat !important;
+    url('/atlas-treino.png') center right / cover no-repeat !important;
 }
 
 .hero:before {
@@ -30,6 +30,6 @@
         rgba(8,8,8,.88),
         rgba(8,8,8,.48)
       ),
-      url('/atlas-treino.webp') center / cover no-repeat !important;
+      url('/atlas-treino.png') center / cover no-repeat !important;
   }
 }
