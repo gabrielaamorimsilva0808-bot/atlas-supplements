@@ -32,12 +32,6 @@ export default function Home() {
 
   useEffect(() => {
     async function load() {
-      if (!supabase) {
-        setError("Não foi possível conectar à loja.");
-        setLoaded(true);
-        return;
-      }
-
       const { data, error } = await supabase
         .from("products")
         .select("*")
@@ -92,30 +86,69 @@ export default function Home() {
         : null;
 
     return (
-      <article className="product-card" key={p.id}>
-        <div className="product-image">
-          {discount && <span className="discount">-{discount}%</span>}
+      <article
+        className="product-card"
+        key={p.id}
+        style={{
+          borderRadius: "12px",
+          overflow: "hidden",
+          border: "1px solid #303030",
+          background: "linear-gradient(145deg, #191919, #101010)",
+          boxShadow: "0 12px 35px rgba(0,0,0,0.25)",
+          transition: "transform .25s, border-color .25s",
+        }}
+      >
+        <div
+          className="product-image"
+          style={{
+            height: "280px",
+            background: "linear-gradient(145deg, #242424, #101010)",
+            padding: "18px",
+            position: "relative",
+          }}
+        >
+          {discount && (
+            <span className="discount">-{discount}%</span>
+          )}
 
           {p.image_url ? (
-            <img src={p.image_url} alt={p.name} />
+            <img
+              src={p.image_url}
+              alt={p.name}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                padding: "10px",
+              }}
+            />
           ) : (
             <div className="image-placeholder">
-              <Dumbbell size={42} />
+              <Dumbbell size={48} />
             </div>
           )}
         </div>
 
-        <div className="product-info">
+        <div className="product-info" style={{ padding: "22px" }}>
           <span className="eyebrow">
             {p.brand || p.category || "ATLAS SELECTION"}
           </span>
 
-          <h3>{p.name}</h3>
-          <p>{p.description}</p>
+          <h3 style={{ fontSize: "25px", marginTop: "12px" }}>
+            {p.name}
+          </h3>
 
-          <div className="prices">
-            {p.old_price && <del>{money(p.old_price)}</del>}
-            <strong>{money(p.price)}</strong>
+          <p style={{ minHeight: "55px", lineHeight: "1.7" }}>
+            {p.description}
+          </p>
+
+          <div className="prices" style={{ margin: "20px 0" }}>
+            {p.old_price && (
+              <del>{money(p.old_price)}</del>
+            )}
+            <strong style={{ fontSize: "22px" }}>
+              {money(p.price)}
+            </strong>
           </div>
 
           <a
@@ -123,8 +156,13 @@ export default function Home() {
             href={p.affiliate_url}
             target="_blank"
             rel="noopener noreferrer"
+            style={{
+              borderRadius: "5px",
+              minHeight: "48px",
+              fontSize: "11px",
+            }}
           >
-            VER PRODUTO <ArrowUpRight size={16} />
+            VER PRODUTO <ArrowUpRight size={17} />
           </a>
         </div>
       </article>
@@ -155,7 +193,9 @@ export default function Home() {
           <a href="#produtos" onClick={() => setMenu(false)}>Produtos</a>
           <a href="#ofertas" onClick={() => setMenu(false)}>Ofertas</a>
           <a href="#sobre" onClick={() => setMenu(false)}>Sobre</a>
-          <a className="admin-link" href="/admin">Área administrativa</a>
+          <a className="admin-link" href="/admin">
+            Área administrativa
+          </a>
         </nav>
       </header>
 
@@ -245,7 +285,17 @@ export default function Home() {
           ))}
         </div>
 
-        <div className="product-grid">
+        <div
+          className="product-grid"
+          style={
+            filtered.length === 1
+              ? {
+                  gridTemplateColumns: "minmax(280px, 380px)",
+                  justifyContent: "center",
+                }
+              : undefined
+          }
+        >
           {!loaded ? (
             <p className="empty">Carregando produtos...</p>
           ) : error ? (
@@ -274,7 +324,9 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="offer-grid">{offers.map(card)}</div>
+            <div className="offer-grid">
+              {offers.map(card)}
+            </div>
           </div>
         </section>
       )}
